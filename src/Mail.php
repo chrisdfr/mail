@@ -116,7 +116,7 @@ class Mail
         $this->analyse();
 
         // Récupération des arguments positionnels
-        $argPos = GetOptions::positional();
+        $argPos = GetOptions::$positional;
 
         if(empty($this->to)) {
             throw new Exception("Options requise manquante -- to");
@@ -150,8 +150,6 @@ class Mail
     {
         // Récupération des options
         $options = GetOptions::options($this->shortOptions, $this->longOptions);
-
-        restore_exception_handler();
 
         foreach($options as $opts) {
             if(array_key_exists("help", $opts)) {
