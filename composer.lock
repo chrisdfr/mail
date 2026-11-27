@@ -55,16 +55,16 @@
         },
         {
             "name": "chrisdfr/getoptions",
-            "version": "v1.0.4",
+            "version": "v1.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/chrisdfr/getoptions.git",
-                "reference": "454572d0b6729c1b6f7e30f1c39c48c347cd1b94"
+                "reference": "7bbd72fbd02b1642f6e40c62e329d08dc08a935a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/chrisdfr/getoptions/zipball/454572d0b6729c1b6f7e30f1c39c48c347cd1b94",
-                "reference": "454572d0b6729c1b6f7e30f1c39c48c347cd1b94",
+                "url": "https://api.github.com/repos/chrisdfr/getoptions/zipball/7bbd72fbd02b1642f6e40c62e329d08dc08a935a",
+                "reference": "7bbd72fbd02b1642f6e40c62e329d08dc08a935a",
                 "shasum": ""
             },
             "type": "library",
@@ -95,10 +95,10 @@
             ],
             "support": {
                 "issues": "https://github.com/chrisdfr/getoptions/issues",
-                "source": "https://github.com/chrisdfr/getoptions/tree/v1.0.4"
+                "source": "https://github.com/chrisdfr/getoptions/tree/v1.0.5"
             },
-            "time": "2026-11-27T18:42:03+00:00",
-            "published-time": "2026-11-27T18:44:10+00:00"
+            "time": "2026-11-27T21:00:35+00:00",
+            "published-time": "2026-11-27T21:02:39+00:00"
         },
         {
             "name": "chrisdfr/simplemail",
