@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e3ed95011e95213eedd5135bd31a9f25",
+    "content-hash": "16d4a33802e78e1bee1d24b2209161f3",
     "packages": [
         {
             "name": "chrisdfr/configjson",
-            "version": "v1.0.1",
+            "version": "v1.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/chrisdfr/configjson.git",
-                "reference": "a563c310e007d95581f9d3199386cf5b86bfcbd5"
+                "reference": "7b68d1664af28f823aa5c2f663bfc09c2e586515"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/chrisdfr/configjson/zipball/a563c310e007d95581f9d3199386cf5b86bfcbd5",
-                "reference": "a563c310e007d95581f9d3199386cf5b86bfcbd5",
+                "url": "https://api.github.com/repos/chrisdfr/configjson/zipball/7b68d1664af28f823aa5c2f663bfc09c2e586515",
+                "reference": "7b68d1664af28f823aa5c2f663bfc09c2e586515",
                 "shasum": ""
             },
             "require": {
@@ -48,10 +48,10 @@
             ],
             "support": {
                 "issues": "https://github.com/chrisdfr/configjson/issues",
-                "source": "https://github.com/chrisdfr/configjson/tree/v1.0.1"
+                "source": "https://github.com/chrisdfr/configjson/tree/v1.0.2"
             },
-            "time": "2026-11-29T13:50:17+00:00",
-            "published-time": "2026-11-29T13:51:12+00:00"
+            "time": "2026-11-29T16:22:48+00:00",
+            "published-time": "2026-11-29T16:23:29+00:00"
         },
         {
             "name": "chrisdfr/getoptions",

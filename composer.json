@@ -6,7 +6,7 @@
     "require": {
         "chrisdfr/simplemail": "^1.1",
         "chrisdfr/getoptions": "1.0.5",
-        "chrisdfr/configjson": "1.0.1"
+        "chrisdfr/configjson": "1.0.2"
     },
     "license": "GPL-3.0-or-later",
     "autoload": {
