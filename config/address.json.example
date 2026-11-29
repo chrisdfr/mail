@@ -1,0 +1,10 @@
+{
+    "moi": {
+        "name": "Mon nom",
+        "email": "mon@email.com"
+    },
+    "toi": {
+        "name": "Ton nom",
+        "email": "ton@email.com"
+    }
+}
