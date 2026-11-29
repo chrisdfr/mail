@@ -5,8 +5,8 @@
     "keywords": ["mail", "mailer", "phpmailer"],
     "require": {
         "chrisdfr/simplemail": "^1.1",
-        "chrisdfr/getoptions": "^1.0",
-        "chrisdfr/configjson": "^1.0"
+        "chrisdfr/getoptions": "1.0.5",
+        "chrisdfr/configjson": "1.0.1"
     },
     "license": "GPL-3.0-or-later",
     "autoload": {
