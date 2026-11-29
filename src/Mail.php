@@ -13,17 +13,27 @@ namespace ChrisDfr\Mail;
 
 use ChrisDfr\ConfigJSON\ConfigJSON as Cfg;
 use ChrisDfr\GetOptions\GetOptions;
+use ChrisDfr\Mail\Contact;
 use ChrisDfr\Simplemail\Simplemail;
 use Exception;
 use PHPMailer\PHPMailer\PHPMailer;
-use Throwable;
 
 class Mail
 {
     /**
      * Version de l'application
      */
-    const VERSION = "1.0.0";
+    const VERSION = "1.1.0";
+
+    /**
+     * Paramètre de l'application
+     */
+    private Cfg $cfg;
+
+    /**
+     * Carnet d'adresse
+     */
+    private Contact $contacts;
 
     /**
      * Instance de PHPMailer
@@ -43,7 +53,7 @@ class Mail
     /**
      * Chaine de caractère des options courtes
      */
-    private string $shortOptions = "t:s:j:c:qv";
+    private string $shortOptions = "t:s:j:c:alqv";
 
     /**
      * Tableau des options longues
@@ -52,6 +62,8 @@ class Mail
         "cc:",
         "help",
         "join:",
+        "add",
+        'list',
         "quiet",
         "to:",
         "subject:",
@@ -82,22 +94,15 @@ class Mail
     /**
      * Constructeur
      */
-    public function __construct(string $configFile)
+    public function __construct(string $rootDir)
     {
-        set_exception_handler(array($this, "exceptionHandler"));
-        Cfg::load($configFile);
-    }
+        $configFile = $rootDir . str_replace('/', DIRECTORY_SEPARATOR, "/config/conf.json");
+        $this->cfg = new Cfg($configFile);
 
-    /**
-     * Afficher une erreur et quitter
-     *  
-     * @return never
-     */
-    public function exceptionHandler(Throwable $exception): never
-    {
-        fwrite(STDERR, basename(__FILE__) . ": " . $exception->getMessage() . PHP_EOL);
-        fwrite(STDERR, "Saisissez « mail.php --help » pour plus d'informations." . PHP_EOL);
-        exit(1);
+        $contactsFile = $rootDir . str_replace('/', DIRECTORY_SEPARATOR, "/config/contacts.json");
+        if(is_readable($contactsFile)) {
+            $this->contacts = new Contact($contactsFile);
+        }
     }
 
     /**
@@ -109,9 +114,9 @@ class Mail
      */
     public function run(): void
     {
-        $this->mail = Simplemail::getMailer(Cfg::$setting['host'], Cfg::$setting['user'], Cfg::$setting['password'], false, false);
+        $this->mail = Simplemail::getMailer($this->cfg->setting['host'], $this->cfg->setting['user'], $this->cfg->setting['password'], false, false);
         $this->mail->isHTML(true);
-        $this->mail->setFrom(Cfg::$setting['email'], Cfg::$setting['name']);
+        $this->mail->setFrom($this->cfg->setting['email'], $this->cfg->setting['name']);
 
         $this->analyse();
 
@@ -160,49 +165,35 @@ class Mail
                 $this->version();
             }
 
+            if(array_key_exists("a", $opts) || array_key_exists("add", $opts)) {
+                $this->addContact();
+            }
+
+            if(array_key_exists("l", $opts) || array_key_exists("list", $opts)) {
+                $this->listContact();
+            }
+
             foreach($opts as $opt => $value) {
                 switch($opt) {
                     case "t":
-                    case "to": {
-                        $this->to[]=$value;
-
-                        if(!filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                            throw new Exception("Format d'adresse email invalide -- $value");
-                        }
-
-                        $this->mail->addAddress($value);
-                    } break;
+                    case "to":
+                        $this->to($value);
+                        break;
 
                     case "c":
-                    case "cc": {
-                        $this->cc[]=$value;
-
-                        if(!filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                            throw new Exception("Format d'adresse email invalide -- $value");
-                        }
-
-                        $this->mail->addCC($value);
-                    } break;
+                    case "cc":
+                        $this->cc($value);
+                        break;
 
                     case "s":
-                    case "subject": {
-                        if(!empty($this->subject)) {
-                            throw new Exception("L'option suivante doit être unique -- subject.");
-                        }
-
-                        $this->subject = $value;
-                        $this->mail->Subject = $value;
-                    } break;
+                    case "subject":
+                        $this->subject($value);
+                        break;
 
                     case "j":
-                    case "join": {
-                        $this->join[] = $value;
-
-                        if(!is_readable($value) || is_link($value)) {
-                            throw new Exception("Impossible de joindre le fichier -- $value");
-                        }
-                        $this->mail->addAttachment($value);
-                    } break;
+                    case "join":
+                        $this->join($value);
+                        break;
 
                     case "q":
                     case "quiet":
@@ -216,6 +207,135 @@ class Mail
                 }
             }
         }
+    }
+
+    /**
+     * 
+     * @throws Exception
+     * 
+     * @return void
+     */
+    private function to(string $value): void
+    {
+        if(filter_var($value, FILTER_VALIDATE_EMAIL)) {
+            $this->mail->addAddress($value);
+            $this->to[] = $value;
+        }
+        else {
+            if(!$this->contacts->contactExists($value)) {
+                throw new Exception("Format d'adresse email invalide -- $value");
+            }
+
+            $this->to[] = $this->contacts->asString($value);
+            $contact = $this->contacts->getContact($value);
+
+            if(isset($contact['name'])) {
+                $this->mail->addAddress($contact['email'], $contact['name']);
+            }
+            else {
+                $this->mail->addAddress($contact['email']);
+            }
+        }
+    }
+
+    /**
+     * 
+     * @throws Exception
+     * 
+     * @return void
+     */
+    private function cc(string $value): void
+    {
+        if(filter_var($value, FILTER_VALIDATE_EMAIL)) {
+            $this->mail->addCC($value);
+            $this->cc[]=$value;
+        }
+        else {
+            if(!$this->contacts->contactExists($value)) {
+                throw new Exception("Format d'adresse email invalide -- $value");
+            }
+
+            $this->cc[] = $this->contacts->asString($value);
+            $contact = $this->contacts->getContact($value);
+
+            if(isset($contact['name'])) {
+                $this->mail->addCC($contact['email'], $contact['name']);
+            }
+            else {
+                $this->mail->addCC($contact['email']);
+            }
+        }
+    }
+
+    /**
+     * 
+     * @throws Exception
+     * 
+     * @return void
+     */
+    private function subject(string $value): void
+    {
+        if(!empty($this->subject)) {
+            throw new Exception("L'option suivante doit être unique -- subject.");
+        }
+
+        $this->subject = $value;
+        $this->mail->Subject = $value;
+    }
+
+    /**
+     * 
+     * @throws Exception
+     * 
+     * @return void
+     */
+    public function join(string $value): void
+    {
+        $this->join[] = $value;
+
+        if(!is_readable($value) || is_link($value)) {
+            throw new Exception("Impossible de joindre le fichier -- $value");
+        }
+        $this->mail->addAttachment($value);
+    }
+
+    /**
+     * Ajoute une contact au carnet d'adresse et quitte
+     * 
+     * @return never
+     */
+    public function addContact(): never
+    {
+        echo "Entre un surnom (1 mot simple, commence par un lettre, chiffre, sans espace, ni caractères spéciaux)" . PHP_EOL;
+        $nickname = trim(readline("Surnom        : "));
+        $name     = trim(readline("Nom compet [] : "));
+        $email    = trim(readline("Adresse email : "));
+        
+        $this->contacts->addContact($nickname, $email, $name);
+        echo "Contact ajouté.";
+        exit(0);
+    }
+
+    /**
+     * Afficher la liste des contact et quitter
+     * 
+     * @return never
+     */
+    private function listContact(): never
+    {
+        if(!empty($this->contacts->setting)) {
+            echo "Contact:" . PHP_EOL;
+            foreach($this->contacts->setting as $key => $contact) {
+                if($this->contacts->contactValid($key)) {
+                    echo '  - ', $key, ': ', $this->contacts->asString($key) . PHP_EOL;
+                }
+            }
+        }
+        else {
+            echo "La liste des contact est vide";
+        }
+
+        exit(0);
     }
 
     /**
@@ -241,8 +361,8 @@ class Mail
                     foreach($this->cc as $c) {
                         echo "$c  ";
                     }
+                    echo PHP_EOL;
                 }
-                echo PHP_EOL;
                 echo "Sujet              : $this->subject" . PHP_EOL;
                 
                 if(!empty($this->join)) {
@@ -275,6 +395,8 @@ Options requise:
 Options:
     -c, --cc        : Le(s) destinataire(s) en copie pour le message.
     -j, --join      : Pièce jointe à ajouter.
+    -a, --add       : Ajouter un contact au carnet d'addresse
+    -l, --list      : Liste des contact connus
     -v, --verbose   : mode verbeux.
     -q, --quiet     : mode silence.
     --help          : afficher l'aide et quitter.
@@ -299,5 +421,4 @@ Ecrit par Christophe Dufour
 ";
         exit(0);
     }
-
 }
