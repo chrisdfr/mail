@@ -17,8 +17,7 @@
     "authors": [
         {
             "name": "Christophe Dufour",
-            "email": "blackfox@proximus.be"
+            "email": "chrisdfr@proximus.be"
         }
-    ],
-    "minimum-stability": "stable"
+    ]
 }
